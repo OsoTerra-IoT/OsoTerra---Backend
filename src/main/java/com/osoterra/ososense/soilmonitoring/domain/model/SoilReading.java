@@ -57,13 +57,13 @@ public final class SoilReading extends AggregateRoot<SoilReadingId> {
         Objects.requireNonNull(moisturePercentage, "moisturePercentage");
         Objects.requireNonNull(capturedAt, "capturedAt");
         if (rawConductivityDsM.signum() < 0 || compensatedConductivityDsM.signum() < 0) {
-            throw new IllegalArgumentException("Conductivity values must not be negative");
+            throw new IllegalArgumentException("error.soil-reading.conductivity-negative");
         }
         if (moisturePercentage.compareTo(BigDecimal.ZERO) < 0 || moisturePercentage.compareTo(new BigDecimal("100")) > 0) {
-            throw new IllegalArgumentException("Moisture percentage must be between 0 and 100");
+            throw new IllegalArgumentException("error.soil-reading.moisture-range");
         }
         if (capturedAt.isAfter(LocalDateTime.now())) {
-            throw new IllegalArgumentException("A soil reading cannot be captured in the future");
+            throw new IllegalArgumentException("error.soil-reading.future");
         }
         SoilReading reading = new SoilReading(
                 null, deviceId, plotId, readingBatchId, rawConductivityDsM, compensatedConductivityDsM,

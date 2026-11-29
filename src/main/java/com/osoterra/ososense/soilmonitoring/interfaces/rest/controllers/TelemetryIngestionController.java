@@ -48,7 +48,7 @@ class TelemetryIngestionController {
             @RequestHeader(name = "X-Edge-Api-Key", required = false) String apiKey,
             @Valid @RequestBody SubmitReadingBatchResource request) {
         if (apiKey == null || !MessageDigest.isEqual(edgeApiKey, apiKey.getBytes(StandardCharsets.UTF_8))) {
-            throw new BadCredentialsException("A valid X-Edge-Api-Key header is required");
+            throw new BadCredentialsException("error.auth.edge-key-required");
         }
         var readings = request.readings().stream()
                 .map(r -> new ReadingPayload(

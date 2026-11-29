@@ -70,7 +70,7 @@ public final class Subscription extends AggregateRoot<SubscriptionId> {
 
     public void activate(BillingCycle billingCycle) {
         if (status != SubscriptionStatus.PENDING_PAYMENT) {
-            throw new BusinessRuleViolationException("Only a subscription pending payment can be activated");
+            throw new BusinessRuleViolationException("error.subscription.not-pending-payment");
         }
         this.status = SubscriptionStatus.ACTIVE;
         this.periodEndDate = switch (billingCycle) {
@@ -83,7 +83,7 @@ public final class Subscription extends AggregateRoot<SubscriptionId> {
 
     public void suspend() {
         if (status != SubscriptionStatus.ACTIVE) {
-            throw new BusinessRuleViolationException("Only an active subscription can be suspended");
+            throw new BusinessRuleViolationException("error.subscription.not-active");
         }
         this.status = SubscriptionStatus.SUSPENDED;
         registerEvent(new SubscriptionSuspendedEvent(getId(), userAccountId, Instant.now()));
@@ -91,14 +91,14 @@ public final class Subscription extends AggregateRoot<SubscriptionId> {
 
     public void cancel() {
         if (status == SubscriptionStatus.CANCELLED) {
-            throw new BusinessRuleViolationException("The subscription is already cancelled");
+            throw new BusinessRuleViolationException("error.subscription.already-cancelled");
         }
         this.status = SubscriptionStatus.CANCELLED;
     }
 
     public void consumeQuota() {
         if (quotaConsumed >= quotaTotal) {
-            throw new BusinessRuleViolationException("No plot quota remaining on this subscription");
+            throw new BusinessRuleViolationException("error.subscription.no-plot-quota");
         }
         this.quotaConsumed++;
     }

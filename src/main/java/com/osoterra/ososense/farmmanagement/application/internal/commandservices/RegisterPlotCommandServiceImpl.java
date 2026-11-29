@@ -39,7 +39,7 @@ class RegisterPlotCommandServiceImpl implements RegisterPlotCommandService {
     public Plot handle(RegisterPlotCommand command) {
         Farm farm = farmRepository
                 .findById(new FarmId(command.farmId()))
-                .orElseThrow(() -> new EntityNotFoundException("Farm not found for id " + command.farmId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.farm.not-found", command.farmId()));
         checkPlotQuota(farm.getOwnerId());
         Plot plot = Plot.register(
                 farm.getId(),
@@ -57,7 +57,7 @@ class RegisterPlotCommandServiceImpl implements RegisterPlotCommandService {
                     .count();
             if (active >= limit) {
                 throw new BusinessRuleViolationException(
-                        "The subscription plan allows " + limit + " active plots and you already have " + active);
+                        "error.plot.quota-exceeded", limit, active);
             }
         });
     }

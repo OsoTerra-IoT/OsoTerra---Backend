@@ -86,10 +86,10 @@ public final class UserAccount extends AggregateRoot<UserAccountId> {
 
     private static void validateLicense(UserRole role, ProfessionalLicense license) {
         if (role == UserRole.ADVISOR && license == null) {
-            throw new IllegalArgumentException("An advisor account requires a professional license");
+            throw new IllegalArgumentException("error.account.advisor-license-required");
         }
         if (role == UserRole.FARMER && license != null) {
-            throw new IllegalArgumentException("A farmer account must not have a professional license");
+            throw new IllegalArgumentException("error.account.farmer-license-forbidden");
         }
     }
 

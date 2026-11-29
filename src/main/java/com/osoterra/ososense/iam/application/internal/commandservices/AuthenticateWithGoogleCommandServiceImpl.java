@@ -57,7 +57,7 @@ class AuthenticateWithGoogleCommandServiceImpl implements AuthenticateWithGoogle
 
     private UserAccount registerFromGoogle(AuthenticateWithGoogleCommand command, GoogleIdentity identity, EmailAddress email) {
         if (identity.firstName() == null || identity.lastName() == null) {
-            throw new IllegalArgumentException("The Google account did not provide a first and last name");
+            throw new IllegalArgumentException("error.auth.google-name-missing");
         }
         ProfessionalLicense license = command.professionalLicenseNumber() == null
                 ? null

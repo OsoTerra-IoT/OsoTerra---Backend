@@ -23,7 +23,7 @@ class AcknowledgeAlertCommandServiceImpl implements AcknowledgeAlertCommandServi
     public SalinityAlert handle(AcknowledgeAlertCommand command) {
         SalinityAlert alert = salinityAlertRepository
                 .findById(new SalinityAlertId(command.alertId()))
-                .orElseThrow(() -> new EntityNotFoundException("Salinity alert not found for id " + command.alertId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.salinity-alert.not-found", command.alertId()));
         alert.acknowledge(command.byUserId());
         return salinityAlertRepository.save(alert);
     }

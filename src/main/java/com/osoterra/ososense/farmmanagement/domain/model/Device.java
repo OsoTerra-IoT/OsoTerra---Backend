@@ -49,7 +49,7 @@ public final class Device extends AggregateRoot<DeviceId> {
     public static Device registerWithActivationCode(String activationCode) {
         Objects.requireNonNull(activationCode, "activationCode");
         if (activationCode.isBlank()) {
-            throw new IllegalArgumentException("A device's activation code must not be blank");
+            throw new IllegalArgumentException("error.device.activation-code-required");
         }
         return new Device(
                 null, null, activationCode, DeviceStatus.UNASSIGNED, DEFAULT_CALIBRATION_FACTOR, null, null,
@@ -68,7 +68,7 @@ public final class Device extends AggregateRoot<DeviceId> {
     public void attachToPlot(PlotId plotId) {
         Objects.requireNonNull(plotId, "plotId");
         if (status != DeviceStatus.UNASSIGNED) {
-            throw new BusinessRuleViolationException("Only an unassigned device can be attached to a plot");
+            throw new BusinessRuleViolationException("error.device.already-attached");
         }
         this.plotId = plotId;
         this.status = DeviceStatus.ACTIVE;
@@ -103,7 +103,7 @@ public final class Device extends AggregateRoot<DeviceId> {
     public void applyCalibrationFactor(BigDecimal factor) {
         Objects.requireNonNull(factor, "factor");
         if (factor.signum() <= 0) {
-            throw new IllegalArgumentException("A device's calibration factor must be greater than zero");
+            throw new IllegalArgumentException("error.device.calibration-factor-positive");
         }
         this.calibrationFactor = factor;
     }

@@ -48,7 +48,7 @@ public final class CalibrationRecord extends AggregateRoot<CalibrationRecordId> 
         Objects.requireNonNull(labConductivityDsM, "labConductivityDsM");
         Objects.requireNonNull(deviceReadingAtSampling, "deviceReadingAtSampling");
         if (deviceReadingAtSampling.signum() <= 0) {
-            throw new IllegalArgumentException("The device reading at sampling must be greater than zero");
+            throw new IllegalArgumentException("error.calibration.reading-positive");
         }
         BigDecimal resultingFactor = labConductivityDsM.divide(deviceReadingAtSampling, 4, RoundingMode.HALF_UP);
         return new CalibrationRecord(

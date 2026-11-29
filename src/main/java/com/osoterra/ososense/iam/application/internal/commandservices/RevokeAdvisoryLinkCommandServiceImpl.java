@@ -25,12 +25,12 @@ class RevokeAdvisoryLinkCommandServiceImpl implements RevokeAdvisoryLinkCommandS
         AdvisoryLinkId id = new AdvisoryLinkId(command.linkId());
         AdvisoryLink link = advisoryLinkRepository
                 .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Advisory link not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.advisory-link.not-found", id));
 
         boolean isParty = link.getAdvisorId().value().equals(command.requestingUserId())
                 || link.getFarmerId().value().equals(command.requestingUserId());
         if (!isParty) {
-            throw new ForbiddenOperationException("You are not part of this advisory link");
+            throw new ForbiddenOperationException("error.advisory-link.not-a-party");
         }
 
         link.revoke();

@@ -25,7 +25,7 @@ public class CurrentUserIdArgumentResolver implements HandlerMethodArgumentResol
             WebDataBinderFactory binderFactory) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getPrincipal() instanceof Long userId)) {
-            throw new AuthenticationCredentialsNotFoundException("No authenticated user for this request");
+            throw new AuthenticationCredentialsNotFoundException("error.auth.required");
         }
         return userId;
     }

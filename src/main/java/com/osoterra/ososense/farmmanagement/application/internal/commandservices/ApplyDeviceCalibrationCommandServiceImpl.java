@@ -23,7 +23,7 @@ class ApplyDeviceCalibrationCommandServiceImpl implements ApplyDeviceCalibration
     public Device handle(ApplyDeviceCalibrationCommand command) {
         Device device = deviceRepository
                 .findById(new DeviceId(command.deviceId()))
-                .orElseThrow(() -> new EntityNotFoundException("Device not found for id " + command.deviceId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.device.not-found", command.deviceId()));
         device.applyCalibrationFactor(command.calibrationFactor());
         return deviceRepository.save(device);
     }

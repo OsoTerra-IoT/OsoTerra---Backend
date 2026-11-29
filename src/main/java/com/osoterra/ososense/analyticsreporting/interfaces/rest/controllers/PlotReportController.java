@@ -57,7 +57,7 @@ class PlotReportController {
     @PostMapping
     ResponseEntity<PlotReportResource> generate(
             @Valid @RequestBody GeneratePlotReportResource request, @CurrentUserId Long userId) {
-        plotAccessPolicy.checkPlotRead(userId, request.plotId());
+        plotAccessPolicy.checkPlotOperation(userId, request.plotId());
         PlotReport report = generatePlotReportCommandService.handle(new GeneratePlotReportCommand(
                 request.plotId(), userId, request.periodStart(), request.periodEnd()));
         return ResponseEntity.status(HttpStatus.CREATED).body(plotReportResourceAssembler.toResource(report));
@@ -91,7 +91,7 @@ class PlotReportController {
     private PlotReport readableReport(Long id, Long userId) {
         PlotReport report = analyticsReportingQueryService
                 .findReportById(new PlotReportId(id))
-                .orElseThrow(() -> new EntityNotFoundException("Plot report not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot-report.not-found", id));
         plotAccessPolicy.checkPlotRead(userId, report.getPlotId());
         return report;
     }

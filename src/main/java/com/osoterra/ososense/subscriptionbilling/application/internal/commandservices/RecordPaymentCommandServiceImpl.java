@@ -34,7 +34,7 @@ class RecordPaymentCommandServiceImpl implements RecordPaymentCommandService {
     public PaymentTransaction handle(RecordPaymentCommand command) {
         Subscription subscription = subscriptionRepository
                 .findById(new SubscriptionId(command.subscriptionId()))
-                .orElseThrow(() -> new EntityNotFoundException("Subscription not found for id " + command.subscriptionId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.subscription.not-found", command.subscriptionId()));
 
         PaymentTransaction transaction = PaymentTransaction.record(
                 subscription.getId(), command.amount(), command.currency(), command.externalReference(),
@@ -45,7 +45,7 @@ class RecordPaymentCommandServiceImpl implements RecordPaymentCommandService {
             SubscriptionPlan plan = subscriptionPlanRepository
                     .findById(subscription.getSubscriptionPlanId())
                     .orElseThrow(() -> new EntityNotFoundException(
-                            "Subscription plan not found for id " + subscription.getSubscriptionPlanId().value()));
+                            "error.subscription-plan.not-found", subscription.getSubscriptionPlanId().value()));
             subscription.activate(plan.getBillingCycle());
             subscriptionRepository.save(subscription);
         }

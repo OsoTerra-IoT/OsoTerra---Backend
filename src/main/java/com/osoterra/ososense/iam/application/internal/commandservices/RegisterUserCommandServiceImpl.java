@@ -29,7 +29,7 @@ class RegisterUserCommandServiceImpl implements RegisterUserCommandService {
     public UserAccount handle(RegisterUserCommand command) {
         EmailAddress email = new EmailAddress(command.email());
         if (userAccountRepository.existsByEmail(email)) {
-            throw new BusinessRuleViolationException("An account already exists for this email");
+            throw new BusinessRuleViolationException("error.account.email-taken");
         }
 
         ProfessionalLicense license = command.professionalLicenseNumber() == null

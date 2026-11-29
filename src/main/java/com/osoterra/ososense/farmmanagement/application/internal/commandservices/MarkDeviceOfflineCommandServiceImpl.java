@@ -23,7 +23,7 @@ class MarkDeviceOfflineCommandServiceImpl implements MarkDeviceOfflineCommandSer
     public Device handle(MarkDeviceOfflineCommand command) {
         Device device = deviceRepository
                 .findById(new DeviceId(command.deviceId()))
-                .orElseThrow(() -> new EntityNotFoundException("Device not found for id " + command.deviceId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.device.not-found", command.deviceId()));
         device.markOffline();
         return deviceRepository.save(device);
     }

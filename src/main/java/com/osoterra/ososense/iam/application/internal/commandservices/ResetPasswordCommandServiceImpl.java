@@ -33,11 +33,11 @@ class ResetPasswordCommandServiceImpl implements ResetPasswordCommandService {
     public void handle(ResetPasswordCommand command) {
         UserAccountId userId = passwordResetTokenStore
                 .consumeToken(command.token())
-                .orElseThrow(() -> new BusinessRuleViolationException("The reset token is invalid or has expired"));
+                .orElseThrow(() -> new BusinessRuleViolationException("error.password-reset.invalid-token"));
 
         UserAccount account = userAccountRepository
                 .findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("Account not found for id " + userId));
+                .orElseThrow(() -> new EntityNotFoundException("error.account.not-found", userId));
 
         account.changePassword(passwordHashingService.hash(command.newRawPassword()));
         userAccountRepository.save(account);

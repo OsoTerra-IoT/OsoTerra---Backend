@@ -23,7 +23,7 @@ class DeactivatePlotCommandServiceImpl implements DeactivatePlotCommandService {
     public Plot handle(DeactivatePlotCommand command) {
         Plot plot = plotRepository
                 .findById(new PlotId(command.plotId()))
-                .orElseThrow(() -> new EntityNotFoundException("Plot not found for id " + command.plotId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot.not-found", command.plotId()));
         plot.deactivate();
         return plotRepository.save(plot);
     }

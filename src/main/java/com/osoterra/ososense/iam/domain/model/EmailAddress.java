@@ -17,7 +17,7 @@ public record EmailAddress(String value) implements ValueObject {
     public EmailAddress {
         Objects.requireNonNull(value, "value");
         if (!FORMAT.matcher(value).matches()) {
-            throw new IllegalArgumentException("Invalid email address: " + value);
+            throw new IllegalArgumentException("error.email.invalid");
         }
         value = value.toLowerCase();
     }

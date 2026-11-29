@@ -32,21 +32,21 @@ class RequestAdvisoryLinkCommandServiceImpl implements RequestAdvisoryLinkComman
 
         UserAccount advisor = userAccountRepository
                 .findById(advisorId)
-                .orElseThrow(() -> new EntityNotFoundException("Account not found for id " + advisorId));
+                .orElseThrow(() -> new EntityNotFoundException("error.account.not-found", advisorId));
         UserAccount farmer = findFarmer(command);
         UserAccountId farmerId = farmer.getId();
 
         if (!advisor.isAdvisor()) {
-            throw new BusinessRuleViolationException("Only an advisor account can request a supervision link");
+            throw new BusinessRuleViolationException("error.advisory-link.advisor-only");
         }
         if (farmer.isAdvisor()) {
-            throw new BusinessRuleViolationException("A supervision link must target a farmer account");
+            throw new BusinessRuleViolationException("error.advisory-link.farmer-target");
         }
 
         boolean alreadyLinked = advisoryLinkRepository.findOpenByParticipant(advisorId).stream()
                 .anyMatch(link -> link.getFarmerId().equals(farmerId));
         if (alreadyLinked) {
-            throw new BusinessRuleViolationException("A pending or accepted link with this farmer already exists");
+            throw new BusinessRuleViolationException("error.advisory-link.duplicate");
         }
         return advisoryLinkRepository.save(AdvisoryLink.request(advisorId, farmerId));
     }
@@ -55,11 +55,11 @@ class RequestAdvisoryLinkCommandServiceImpl implements RequestAdvisoryLinkComman
         if (command.farmerId() != null) {
             return userAccountRepository
                     .findById(new UserAccountId(command.farmerId()))
-                    .orElseThrow(() -> new EntityNotFoundException("Account not found for id " + command.farmerId()));
+                    .orElseThrow(() -> new EntityNotFoundException("error.account.not-found", command.farmerId()));
         }
         EmailAddress email = new EmailAddress(command.farmerEmail().trim());
         return userAccountRepository
                 .findByEmail(email)
-                .orElseThrow(() -> new EntityNotFoundException("No account with email " + email.value()));
+                .orElseThrow(() -> new EntityNotFoundException("error.account.email-not-found", email.value()));
     }
 }

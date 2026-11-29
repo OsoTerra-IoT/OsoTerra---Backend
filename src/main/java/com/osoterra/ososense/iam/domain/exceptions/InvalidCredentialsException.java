@@ -9,6 +9,6 @@ import com.osoterra.ososense.shared.domain.exceptions.BusinessRuleViolationExcep
 public class InvalidCredentialsException extends BusinessRuleViolationException {
 
     public InvalidCredentialsException() {
-        super("Invalid email or password");
+        super("error.auth.invalid-credentials");
     }
 }

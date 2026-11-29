@@ -85,6 +85,6 @@ class DeviceController {
         return farmManagementQueryService
                 .findDeviceById(new DeviceId(id))
                 .map(deviceResourceAssembler::toResource)
-                .orElseThrow(() -> new EntityNotFoundException("Device not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.device.not-found", id));
     }
 }

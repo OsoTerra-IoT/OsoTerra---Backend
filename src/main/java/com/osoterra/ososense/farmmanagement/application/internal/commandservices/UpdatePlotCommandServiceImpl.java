@@ -32,13 +32,13 @@ class UpdatePlotCommandServiceImpl implements UpdatePlotCommandService {
     public Plot handle(UpdatePlotCommand command) {
         Plot plot = plotRepository
                 .findById(new PlotId(command.plotId()))
-                .orElseThrow(() -> new EntityNotFoundException("Plot not found for id " + command.plotId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot.not-found", command.plotId()));
         boolean requestedByOwner = farmRepository.findById(plot.getFarmId())
                 .map(Farm::getOwnerId)
                 .filter(command.requestedBy()::equals)
                 .isPresent();
         if (!requestedByOwner) {
-            throw new ForbiddenOperationException("Only the farm owner can change plot " + command.plotId());
+            throw new ForbiddenOperationException("error.plot.owner-only", command.plotId());
         }
         plot.updateDetails(
                 command.name(), command.areaHectares(), new GeoCoordinates(command.latitude(), command.longitude()));

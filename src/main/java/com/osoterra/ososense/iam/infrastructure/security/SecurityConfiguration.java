@@ -1,5 +1,10 @@
 package com.osoterra.ososense.iam.infrastructure.security;
 
+import com.osoterra.ososense.shared.interfaces.rest.ApiMessages;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -12,16 +17,16 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.servlet.LocaleResolver;
 
 @Configuration
 @EnableMethodSecurity
 class SecurityConfiguration {
 
-    private static final String UNAUTHORIZED_BODY = "{\"message\":\"Authentication is required\",\"fieldErrors\":{}}";
-    private static final String FORBIDDEN_BODY = "{\"message\":\"Access denied\",\"fieldErrors\":{}}";
-
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtTokenService jwtTokenService) throws Exception {
+    SecurityFilterChain filterChain(
+            HttpSecurity http, JwtTokenService jwtTokenService, ApiMessages messages, LocaleResolver localeResolver)
+            throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
@@ -37,18 +42,28 @@ class SecurityConfiguration {
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint((request, response, ex) -> {
-                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            response.getWriter().write(UNAUTHORIZED_BODY);
-                        })
-                        .accessDeniedHandler((request, response, ex) -> {
-                            response.setStatus(HttpStatus.FORBIDDEN.value());
-                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            response.getWriter().write(FORBIDDEN_BODY);
-                        }))
+                        .authenticationEntryPoint((request, response, ex) -> writeError(
+                                request, response, HttpStatus.UNAUTHORIZED, "error.auth.required",
+                                messages, localeResolver))
+                        .accessDeniedHandler((request, response, ex) -> writeError(
+                                request, response, HttpStatus.FORBIDDEN, "error.auth.access-denied",
+                                messages, localeResolver)))
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenService), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    /**
+     * Writes the shared error body from the security filters, which run before Spring MVC and
+     * therefore resolve the request's language themselves.
+     */
+    private static void writeError(
+            HttpServletRequest request, HttpServletResponse response, HttpStatus status, String messageKey,
+            ApiMessages messages, LocaleResolver localeResolver) throws IOException {
+        String message = messages.get(localeResolver.resolveLocale(request), messageKey);
+        response.setStatus(status.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write("{\"message\":\"" + message.replace("\"", "\\\"") + "\",\"fieldErrors\":{}}");
     }
 }

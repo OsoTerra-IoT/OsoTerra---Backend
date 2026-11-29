@@ -70,7 +70,7 @@ class SalinityAlertController {
 
     @PostMapping("/{id}/acknowledgement")
     ResponseEntity<SalinityAlertResource> acknowledge(@PathVariable Long id, @CurrentUserId Long userId) {
-        readableAlert(id, userId);
+        operableAlert(id, userId);
         SalinityAlert alert = acknowledgeAlertCommandService.handle(new AcknowledgeAlertCommand(id, userId));
         return ResponseEntity.ok(salinityAlertResourceAssembler.toResource(alert));
     }
@@ -79,7 +79,7 @@ class SalinityAlertController {
     ResponseEntity<CorrectiveActionResource> registerCorrectiveAction(
             @PathVariable Long id, @Valid @RequestBody RegisterCorrectiveActionResource request,
             @CurrentUserId Long userId) {
-        readableAlert(id, userId);
+        operableAlert(id, userId);
         CorrectiveAction action = registerCorrectiveActionCommandService.handle(new RegisterCorrectiveActionCommand(
                 id, request.actionType(), request.executedAt(), request.notes(), userId));
         return ResponseEntity.status(HttpStatus.CREATED).body(correctiveActionResourceAssembler.toResource(action));
@@ -98,12 +98,26 @@ class SalinityAlertController {
                 .toList();
     }
 
-    /** The alert, if the user may see its plot: its farmer or an advisor linked to them. */
+    /**
+     * The alert, if the user may see its plot: its farmer, an advisor linked to them or a family
+     * member they invited.
+     */
     private SalinityAlert readableAlert(Long id, Long userId) {
-        SalinityAlert alert = salinityAlertingQueryService
-                .findAlertById(new SalinityAlertId(id))
-                .orElseThrow(() -> new EntityNotFoundException("Salinity alert not found for id " + id));
+        SalinityAlert alert = alert(id);
         plotAccessPolicy.checkPlotRead(userId, alert.getPlotId());
         return alert;
+    }
+
+    /** The alert, if the user may act on it: its farmer or a linked advisor, never a family member. */
+    private SalinityAlert operableAlert(Long id, Long userId) {
+        SalinityAlert alert = alert(id);
+        plotAccessPolicy.checkPlotOperation(userId, alert.getPlotId());
+        return alert;
+    }
+
+    private SalinityAlert alert(Long id) {
+        return salinityAlertingQueryService
+                .findAlertById(new SalinityAlertId(id))
+                .orElseThrow(() -> new EntityNotFoundException("error.salinity-alert.not-found", id));
     }
 }

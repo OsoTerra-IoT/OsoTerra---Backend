@@ -43,10 +43,10 @@ public final class Plot extends AggregateRoot<PlotId> {
         Objects.requireNonNull(areaHectares, "areaHectares");
         Objects.requireNonNull(coordinates, "coordinates");
         if (name.isBlank()) {
-            throw new IllegalArgumentException("A plot's name must not be blank");
+            throw new IllegalArgumentException("error.plot.name-required");
         }
         if (areaHectares.signum() <= 0) {
-            throw new IllegalArgumentException("A plot's area must be greater than zero");
+            throw new IllegalArgumentException("error.plot.area-positive");
         }
         return new Plot(null, farmId, null, name, areaHectares, coordinates, true, LocalDateTime.now());
     }
@@ -72,10 +72,10 @@ public final class Plot extends AggregateRoot<PlotId> {
         Objects.requireNonNull(areaHectares, "areaHectares");
         Objects.requireNonNull(coordinates, "coordinates");
         if (name.isBlank()) {
-            throw new IllegalArgumentException("A plot's name must not be blank");
+            throw new IllegalArgumentException("error.plot.name-required");
         }
         if (areaHectares.signum() <= 0) {
-            throw new IllegalArgumentException("A plot's area must be greater than zero");
+            throw new IllegalArgumentException("error.plot.area-positive");
         }
         this.name = name;
         this.areaHectares = areaHectares;

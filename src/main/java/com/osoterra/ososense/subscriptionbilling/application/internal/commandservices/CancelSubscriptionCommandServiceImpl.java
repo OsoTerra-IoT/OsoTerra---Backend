@@ -23,7 +23,7 @@ class CancelSubscriptionCommandServiceImpl implements CancelSubscriptionCommandS
     public Subscription handle(CancelSubscriptionCommand command) {
         Subscription subscription = subscriptionRepository
                 .findById(new SubscriptionId(command.subscriptionId()))
-                .orElseThrow(() -> new EntityNotFoundException("Subscription not found for id " + command.subscriptionId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.subscription.not-found", command.subscriptionId()));
         subscription.cancel();
         return subscriptionRepository.save(subscription);
     }

@@ -7,7 +7,7 @@ public record RequestAdvisoryLinkCommand(Long advisorId, Long farmerId, String f
 
     public RequestAdvisoryLinkCommand {
         if (farmerId == null && (farmerEmail == null || farmerEmail.isBlank())) {
-            throw new IllegalArgumentException("The farmer's id or email is required");
+            throw new IllegalArgumentException("error.advisory-link.farmer-required");
         }
     }
 }
