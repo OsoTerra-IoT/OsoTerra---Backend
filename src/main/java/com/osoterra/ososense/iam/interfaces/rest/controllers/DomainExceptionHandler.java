@@ -1,5 +1,6 @@
 package com.osoterra.ososense.iam.interfaces.rest.controllers;
 
+import com.osoterra.ososense.iam.domain.exceptions.FamilyInvitationExpiredException;
 import com.osoterra.ososense.iam.domain.exceptions.InvalidCredentialsException;
 import com.osoterra.ososense.shared.interfaces.rest.ApiErrorResource;
 import com.osoterra.ososense.shared.interfaces.rest.ApiMessages;
@@ -27,6 +28,13 @@ class DomainExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     ResponseEntity<ApiErrorResource> handleInvalidCredentials(InvalidCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiErrorResource.of(messages.get(ex.getMessage(), ex.getMessageArguments())));
+    }
+
+    /** An expired family invitation is gone for good: the farmer has to send a new one. */
+    @ExceptionHandler(FamilyInvitationExpiredException.class)
+    ResponseEntity<ApiErrorResource> handleExpiredInvitation(FamilyInvitationExpiredException ex) {
+        return ResponseEntity.status(HttpStatus.GONE)
                 .body(ApiErrorResource.of(messages.get(ex.getMessage(), ex.getMessageArguments())));
     }
 }
