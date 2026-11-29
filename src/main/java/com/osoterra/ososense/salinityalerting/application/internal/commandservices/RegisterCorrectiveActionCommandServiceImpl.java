@@ -34,7 +34,7 @@ class RegisterCorrectiveActionCommandServiceImpl implements RegisterCorrectiveAc
         SalinityAlert alert = salinityAlertRepository
                 .findById(new SalinityAlertId(command.salinityAlertId()))
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Salinity alert not found for id " + command.salinityAlertId()));
+                        "error.salinity-alert.not-found", command.salinityAlertId()));
 
         CorrectiveAction action = CorrectiveAction.register(
                 command.salinityAlertId(), CorrectiveActionType.valueOf(command.actionType()), command.executedAt(),

@@ -38,7 +38,7 @@ class PlotComparisonController {
             @RequestParam List<Long> plotIds, @RequestParam LocalDate periodStart, @RequestParam LocalDate periodEnd,
             @CurrentUserId Long userId) {
         if (plotIds.size() < 2 || plotIds.size() > 4) {
-            throw new IllegalArgumentException("A comparison requires between 2 and 4 plots");
+            throw new IllegalArgumentException("error.plot-comparison.plot-count");
         }
         plotIds.forEach(plotId -> plotAccessPolicy.checkPlotRead(userId, plotId));
         return plotIds.stream().map(plotId -> toPlotSeries(plotId, periodStart, periodEnd)).toList();

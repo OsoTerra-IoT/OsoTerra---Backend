@@ -13,7 +13,7 @@ public record PersonName(String firstName, String lastName) implements ValueObje
         Objects.requireNonNull(firstName, "firstName");
         Objects.requireNonNull(lastName, "lastName");
         if (firstName.isBlank() || lastName.isBlank()) {
-            throw new IllegalArgumentException("First name and last name must not be blank");
+            throw new IllegalArgumentException("error.person-name.required");
         }
     }
 

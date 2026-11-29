@@ -28,10 +28,10 @@ class AttachDeviceToPlotCommandServiceImpl implements AttachDeviceToPlotCommandS
     public Device handle(AttachDeviceToPlotCommand command) {
         Device device = deviceRepository
                 .findById(new DeviceId(command.deviceId()))
-                .orElseThrow(() -> new EntityNotFoundException("Device not found for id " + command.deviceId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.device.not-found", command.deviceId()));
         Plot plot = plotRepository
                 .findById(new PlotId(command.plotId()))
-                .orElseThrow(() -> new EntityNotFoundException("Plot not found for id " + command.plotId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot.not-found", command.plotId()));
         device.attachToPlot(plot.getId());
         return deviceRepository.save(device);
     }

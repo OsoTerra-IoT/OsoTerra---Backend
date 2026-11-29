@@ -35,7 +35,7 @@ public final class Farm extends AggregateRoot<FarmId> {
         Objects.requireNonNull(ownerId, "ownerId");
         Objects.requireNonNull(name, "name");
         if (name.isBlank()) {
-            throw new IllegalArgumentException("A farm's name must not be blank");
+            throw new IllegalArgumentException("error.farm.name-required");
         }
         return new Farm(null, ownerId, name, department, province, district, LocalDateTime.now());
     }
@@ -52,7 +52,7 @@ public final class Farm extends AggregateRoot<FarmId> {
     public void updateDetails(String name, String department, String province, String district) {
         Objects.requireNonNull(name, "name");
         if (name.isBlank()) {
-            throw new IllegalArgumentException("A farm's name must not be blank");
+            throw new IllegalArgumentException("error.farm.name-required");
         }
         this.name = name;
         this.department = department;

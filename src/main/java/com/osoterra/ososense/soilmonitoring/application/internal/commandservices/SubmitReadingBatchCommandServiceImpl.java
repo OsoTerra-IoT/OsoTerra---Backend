@@ -52,7 +52,7 @@ class SubmitReadingBatchCommandServiceImpl implements SubmitReadingBatchCommandS
     public ReadingBatch handle(SubmitReadingBatchCommand command) {
         Long plotId = deviceLocationLookup
                 .findPlotIdForDevice(command.deviceId())
-                .orElseThrow(() -> new EntityNotFoundException("No plot found for device id " + command.deviceId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.device.no-plot", command.deviceId()));
 
         ReadingBatch batch = readingBatchRepository.save(ReadingBatch.submit(command.deviceId()));
 

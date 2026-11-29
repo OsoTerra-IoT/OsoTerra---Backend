@@ -23,7 +23,7 @@ class RecordDeviceActivityCommandServiceImpl implements RecordDeviceActivityComm
     public Device handle(RecordDeviceActivityCommand command) {
         Device device = deviceRepository
                 .findById(new DeviceId(command.deviceId()))
-                .orElseThrow(() -> new EntityNotFoundException("Device not found for id " + command.deviceId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.device.not-found", command.deviceId()));
         device.recordReading(command.capturedAt());
         return deviceRepository.save(device);
     }

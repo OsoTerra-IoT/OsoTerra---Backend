@@ -38,6 +38,6 @@ class CropController {
         return farmManagementQueryService
                 .findCropById(new CropId(id))
                 .map(cropResourceAssembler::toResource)
-                .orElseThrow(() -> new EntityNotFoundException("Crop not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.crop.not-found", id));
     }
 }

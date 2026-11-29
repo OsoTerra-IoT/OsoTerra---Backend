@@ -102,7 +102,7 @@ class SalinityAlertController {
     private SalinityAlert readableAlert(Long id, Long userId) {
         SalinityAlert alert = salinityAlertingQueryService
                 .findAlertById(new SalinityAlertId(id))
-                .orElseThrow(() -> new EntityNotFoundException("Salinity alert not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.salinity-alert.not-found", id));
         plotAccessPolicy.checkPlotRead(userId, alert.getPlotId());
         return alert;
     }

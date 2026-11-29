@@ -16,10 +16,10 @@ public record GeoCoordinates(BigDecimal latitude, BigDecimal longitude) implemen
         Objects.requireNonNull(latitude, "latitude");
         Objects.requireNonNull(longitude, "longitude");
         if (latitude.compareTo(MIN_LATITUDE) < 0 || latitude.compareTo(MAX_LATITUDE) > 0) {
-            throw new IllegalArgumentException("Latitude must be between -90 and 90: " + latitude);
+            throw new IllegalArgumentException("error.coordinates.latitude-range");
         }
         if (longitude.compareTo(MIN_LONGITUDE) < 0 || longitude.compareTo(MAX_LONGITUDE) > 0) {
-            throw new IllegalArgumentException("Longitude must be between -180 and 180: " + longitude);
+            throw new IllegalArgumentException("error.coordinates.longitude-range");
         }
     }
 }

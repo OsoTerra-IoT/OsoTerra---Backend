@@ -31,7 +31,7 @@ class UserAccountController {
         return userAccountQueryService
                 .findById(new UserAccountId(id))
                 .map(userAccountResourceAssembler::toResource)
-                .orElseThrow(() -> new EntityNotFoundException("Account not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.account.not-found", id));
     }
 
     /**
@@ -42,7 +42,7 @@ class UserAccountController {
     List<UserAccountResource> linkedAccounts(@CurrentUserId Long id) {
         UserAccount account = userAccountQueryService
                 .findById(new UserAccountId(id))
-                .orElseThrow(() -> new EntityNotFoundException("Account not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.account.not-found", id));
         List<UserAccount> linked = account.isAdvisor()
                 ? userAccountQueryService.findFarmersLinkedToAdvisor(account.getId())
                 : userAccountQueryService.findAdvisorsLinkedToFarmer(account.getId());

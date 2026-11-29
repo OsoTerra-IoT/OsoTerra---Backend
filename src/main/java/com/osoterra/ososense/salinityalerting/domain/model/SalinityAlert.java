@@ -88,7 +88,7 @@ public final class SalinityAlert extends AggregateRoot<SalinityAlertId> {
 
     public void acknowledge(Long byUserId) {
         if (status != AlertStatus.OPEN) {
-            throw new BusinessRuleViolationException("Only an open alert can be acknowledged");
+            throw new BusinessRuleViolationException("error.salinity-alert.not-open");
         }
         this.status = AlertStatus.ACKNOWLEDGED;
         this.acknowledgedBy = byUserId;
@@ -97,7 +97,7 @@ public final class SalinityAlert extends AggregateRoot<SalinityAlertId> {
 
     public void resolve() {
         if (status == AlertStatus.RESOLVED) {
-            throw new BusinessRuleViolationException("The alert is already resolved");
+            throw new BusinessRuleViolationException("error.salinity-alert.already-resolved");
         }
         this.status = AlertStatus.RESOLVED;
     }

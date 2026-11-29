@@ -28,10 +28,10 @@ class AssignCropToPlotCommandServiceImpl implements AssignCropToPlotCommandServi
     public Plot handle(AssignCropToPlotCommand command) {
         Plot plot = plotRepository
                 .findById(new PlotId(command.plotId()))
-                .orElseThrow(() -> new EntityNotFoundException("Plot not found for id " + command.plotId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot.not-found", command.plotId()));
         Crop crop = cropRepository
                 .findById(new CropId(command.cropId()))
-                .orElseThrow(() -> new EntityNotFoundException("Crop not found for id " + command.cropId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.crop.not-found", command.cropId()));
         plot.assignCrop(crop.getId());
         return plotRepository.save(plot);
     }

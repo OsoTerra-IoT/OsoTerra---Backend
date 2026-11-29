@@ -32,28 +32,28 @@ class FarmManagementPlotAccessPolicy implements PlotAccessPolicy {
     public void checkFarmRead(Long userId, Long farmId) {
         Farm farm = farm(farmId);
         if (!canRead(userId, farm)) {
-            throw new ForbiddenOperationException("No access to farm " + farmId);
+            throw new ForbiddenOperationException("error.farm.no-access", farmId);
         }
     }
 
     @Override
     public void checkFarmWrite(Long userId, Long farmId) {
         if (!farm(farmId).getOwnerId().equals(userId)) {
-            throw new ForbiddenOperationException("Only the owner can change farm " + farmId);
+            throw new ForbiddenOperationException("error.farm.owner-only", farmId);
         }
     }
 
     @Override
     public void checkPlotRead(Long userId, Long plotId) {
         if (!canRead(userId, farm(plot(plotId).getFarmId().value()))) {
-            throw new ForbiddenOperationException("No access to plot " + plotId);
+            throw new ForbiddenOperationException("error.plot.no-access", plotId);
         }
     }
 
     @Override
     public void checkPlotWrite(Long userId, Long plotId) {
         if (!farm(plot(plotId).getFarmId().value()).getOwnerId().equals(userId)) {
-            throw new ForbiddenOperationException("Only the farm owner can change plot " + plotId);
+            throw new ForbiddenOperationException("error.plot.owner-only", plotId);
         }
     }
 
@@ -61,7 +61,7 @@ class FarmManagementPlotAccessPolicy implements PlotAccessPolicy {
     public void checkDeviceRead(Long userId, Long deviceId) {
         Device device = farmManagementQueryService
                 .findDeviceById(new DeviceId(deviceId))
-                .orElseThrow(() -> new EntityNotFoundException("Device not found for id " + deviceId));
+                .orElseThrow(() -> new EntityNotFoundException("error.device.not-found", deviceId));
         device.getPlotId().ifPresent(plotId -> checkPlotRead(userId, plotId.value()));
     }
 
@@ -72,12 +72,12 @@ class FarmManagementPlotAccessPolicy implements PlotAccessPolicy {
     private Farm farm(Long farmId) {
         return farmManagementQueryService
                 .findFarmById(new FarmId(farmId))
-                .orElseThrow(() -> new EntityNotFoundException("Farm not found for id " + farmId));
+                .orElseThrow(() -> new EntityNotFoundException("error.farm.not-found", farmId));
     }
 
     private Plot plot(Long plotId) {
         return farmManagementQueryService
                 .findPlotById(new PlotId(plotId))
-                .orElseThrow(() -> new EntityNotFoundException("Plot not found for id " + plotId));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot.not-found", plotId));
     }
 }

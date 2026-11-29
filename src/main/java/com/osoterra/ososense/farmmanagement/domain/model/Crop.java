@@ -44,10 +44,10 @@ public final class Crop extends AggregateRoot<CropId> {
         Objects.requireNonNull(salinityThresholdDsM, "salinityThresholdDsM");
         Objects.requireNonNull(saltToleranceClass, "saltToleranceClass");
         if (commonName.isBlank()) {
-            throw new IllegalArgumentException("A crop's common name must not be blank");
+            throw new IllegalArgumentException("error.crop.name-required");
         }
         if (salinityThresholdDsM.signum() <= 0) {
-            throw new IllegalArgumentException("A crop's salinity threshold must be greater than zero");
+            throw new IllegalArgumentException("error.crop.threshold-positive");
         }
         return new Crop(null, commonName, scientificName, salinityThresholdDsM, saltToleranceClass, sourceReference);
     }

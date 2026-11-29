@@ -39,7 +39,7 @@ class DashboardController {
         plotAccessPolicy.checkPlotRead(userId, plotId);
         PlotSummary summary = plotStructureLookup
                 .findPlotSummary(plotId)
-                .orElseThrow(() -> new EntityNotFoundException("Plot not found for id " + plotId));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot.not-found", plotId));
         List<AlertSummaryResource> recentAlerts = alertHistoryLookup.findAlertHistoryForPlot(plotId).stream()
                 .map(entry -> new AlertSummaryResource(entry.severity(), entry.status(), entry.generatedAt()))
                 .toList();

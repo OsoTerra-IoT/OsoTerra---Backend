@@ -29,7 +29,7 @@ class RequestSubscriptionCommandServiceImpl implements RequestSubscriptionComman
         SubscriptionPlan plan = subscriptionPlanRepository
                 .findById(new SubscriptionPlanId(command.subscriptionPlanId()))
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Subscription plan not found for id " + command.subscriptionPlanId()));
+                        "error.subscription-plan.not-found", command.subscriptionPlanId()));
         Subscription subscription = Subscription.request(command.userAccountId(), plan);
         return subscriptionRepository.save(subscription);
     }

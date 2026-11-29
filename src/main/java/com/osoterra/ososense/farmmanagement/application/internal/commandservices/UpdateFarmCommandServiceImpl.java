@@ -27,9 +27,9 @@ class UpdateFarmCommandServiceImpl implements UpdateFarmCommandService {
     public Farm handle(UpdateFarmCommand command) {
         Farm farm = farmRepository
                 .findById(new FarmId(command.farmId()))
-                .orElseThrow(() -> new EntityNotFoundException("Farm not found for id " + command.farmId()));
+                .orElseThrow(() -> new EntityNotFoundException("error.farm.not-found", command.farmId()));
         if (!farm.getOwnerId().equals(command.requestedBy())) {
-            throw new ForbiddenOperationException("Only the owner can change farm " + command.farmId());
+            throw new ForbiddenOperationException("error.farm.owner-only", command.farmId());
         }
         farm.updateDetails(command.name(), command.department(), command.province(), command.district());
         return farmRepository.save(farm);

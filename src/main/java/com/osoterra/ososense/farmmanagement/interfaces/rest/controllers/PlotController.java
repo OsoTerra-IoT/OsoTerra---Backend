@@ -102,7 +102,7 @@ class PlotController {
         return farmManagementQueryService
                 .findPlotById(new PlotId(id))
                 .map(plotResourceAssembler::toResource)
-                .orElseThrow(() -> new EntityNotFoundException("Plot not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot.not-found", id));
     }
 
     @GetMapping

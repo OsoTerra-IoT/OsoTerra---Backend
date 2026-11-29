@@ -46,11 +46,11 @@ public final class SalinityTrend extends AggregateRoot<SalinityTrendId> {
         Objects.requireNonNull(periodEndDate, "periodEndDate");
         Objects.requireNonNull(slopeDsMPerDay, "slopeDsMPerDay");
         if (!periodEndDate.isAfter(periodStartDate)) {
-            throw new IllegalArgumentException("The trend period end date must be after its start date");
+            throw new IllegalArgumentException("error.period.end-before-start");
         }
         if (readingCount < MINIMUM_READING_COUNT) {
             throw new BusinessRuleViolationException(
-                    "At least " + MINIMUM_READING_COUNT + " readings are required to compute a reliable trend");
+                    "error.salinity-trend.not-enough-readings", MINIMUM_READING_COUNT);
         }
         return new SalinityTrend(
                 null, plotId, periodStartDate, periodEndDate, slopeDsMPerDay, directionFor(slopeDsMPerDay),

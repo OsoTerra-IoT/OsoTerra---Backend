@@ -21,7 +21,7 @@ class RegisterDeviceCommandServiceImpl implements RegisterDeviceCommandService {
     @Override
     public Device handle(RegisterDeviceCommand command) {
         if (deviceRepository.existsByActivationCode(command.activationCode())) {
-            throw new BusinessRuleViolationException("A device already exists for this activation code");
+            throw new BusinessRuleViolationException("error.device.duplicate-activation-code");
         }
         Device device = Device.registerWithActivationCode(command.activationCode());
         return deviceRepository.save(device);

@@ -42,7 +42,7 @@ public final class ReadingBatch extends AggregateRoot<ReadingBatchId> {
 
     public void markSynchronized(int accepted, int discarded) {
         if (status != ReadingBatchStatus.PENDING) {
-            throw new BusinessRuleViolationException("Only a pending batch can be marked synchronized");
+            throw new BusinessRuleViolationException("error.reading-batch.not-pending");
         }
         this.status = ReadingBatchStatus.SYNCHRONIZED;
         this.acceptedCount = accepted;

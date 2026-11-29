@@ -41,7 +41,7 @@ public final class AdvisoryLink extends AggregateRoot<AdvisoryLinkId> {
      */
     public static AdvisoryLink request(UserAccountId advisorId, UserAccountId farmerId) {
         if (advisorId.equals(farmerId)) {
-            throw new IllegalArgumentException("An advisor cannot request a link with themselves");
+            throw new IllegalArgumentException("error.advisory-link.self");
         }
         return new AdvisoryLink(null, advisorId, farmerId, LinkStatus.PENDING, LocalDateTime.now(), null);
     }
@@ -67,7 +67,7 @@ public final class AdvisoryLink extends AggregateRoot<AdvisoryLinkId> {
      */
     public void accept() {
         if (status != LinkStatus.PENDING) {
-            throw new BusinessRuleViolationException("Only a pending advisory link can be accepted");
+            throw new BusinessRuleViolationException("error.advisory-link.not-pending");
         }
         this.status = LinkStatus.ACCEPTED;
         this.respondedAt = LocalDateTime.now();
@@ -82,7 +82,7 @@ public final class AdvisoryLink extends AggregateRoot<AdvisoryLinkId> {
      */
     public void revoke() {
         if (status == LinkStatus.REVOKED) {
-            throw new BusinessRuleViolationException("The advisory link is already revoked");
+            throw new BusinessRuleViolationException("error.advisory-link.already-revoked");
         }
         this.status = LinkStatus.REVOKED;
         this.respondedAt = LocalDateTime.now();

@@ -82,9 +82,9 @@ class SubscriptionController {
     private Subscription ownSubscription(Long id, Long userAccountId) {
         Subscription subscription = subscriptionBillingQueryService
                 .findSubscriptionById(new SubscriptionId(id))
-                .orElseThrow(() -> new EntityNotFoundException("Subscription not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.subscription.not-found", id));
         if (!subscription.getUserAccountId().equals(userAccountId)) {
-            throw new ForbiddenOperationException("Subscription " + id + " belongs to another account");
+            throw new ForbiddenOperationException("error.subscription.not-yours", id);
         }
         return subscription;
     }

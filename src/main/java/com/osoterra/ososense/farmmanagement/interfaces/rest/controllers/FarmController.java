@@ -12,12 +12,12 @@ import com.osoterra.ososense.farmmanagement.interfaces.rest.resources.FarmResour
 import com.osoterra.ososense.farmmanagement.interfaces.rest.resources.FarmResourceAssembler;
 import com.osoterra.ososense.farmmanagement.interfaces.rest.resources.RegisterFarmResource;
 import com.osoterra.ososense.shared.domain.exceptions.EntityNotFoundException;
+import com.osoterra.ososense.shared.domain.exceptions.ForbiddenOperationException;
 import com.osoterra.ososense.shared.interfaces.rest.CurrentUserId;
 import com.osoterra.ososense.shared.domain.services.PlotAccessPolicy;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -84,7 +84,7 @@ class FarmController {
     @GetMapping
     List<FarmResource> byOwner(@RequestParam Long ownerId, @CurrentUserId Long userId) {
         if (!ownerId.equals(userId) && !advisoryAccessLookup.isLinked(userId, ownerId)) {
-            throw new AccessDeniedException("No active advisory link with farmer " + ownerId);
+            throw new ForbiddenOperationException("error.farm.owner-no-access", ownerId);
         }
         return farmManagementQueryService.findFarmsByOwnerId(ownerId).stream()
                 .map(farmResourceAssembler::toResource)
@@ -97,6 +97,6 @@ class FarmController {
         return farmManagementQueryService
                 .findFarmById(new FarmId(id))
                 .map(farmResourceAssembler::toResource)
-                .orElseThrow(() -> new EntityNotFoundException("Farm not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.farm.not-found", id));
     }
 }

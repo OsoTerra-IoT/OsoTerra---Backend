@@ -35,7 +35,7 @@ public final class PlotReport extends AggregateRoot<PlotReportId> {
         Objects.requireNonNull(periodStartDate, "periodStartDate");
         Objects.requireNonNull(periodEndDate, "periodEndDate");
         if (!periodEndDate.isAfter(periodStartDate)) {
-            throw new IllegalArgumentException("The report period end date must be after its start date");
+            throw new IllegalArgumentException("error.period.end-before-start");
         }
         return new PlotReport(null, plotId, generatedBy, periodStartDate, periodEndDate, LocalDateTime.now());
     }

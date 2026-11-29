@@ -91,7 +91,7 @@ class PlotReportController {
     private PlotReport readableReport(Long id, Long userId) {
         PlotReport report = analyticsReportingQueryService
                 .findReportById(new PlotReportId(id))
-                .orElseThrow(() -> new EntityNotFoundException("Plot report not found for id " + id));
+                .orElseThrow(() -> new EntityNotFoundException("error.plot-report.not-found", id));
         plotAccessPolicy.checkPlotRead(userId, report.getPlotId());
         return report;
     }
