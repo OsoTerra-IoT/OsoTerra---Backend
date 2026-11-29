@@ -44,7 +44,7 @@ class SalinityTrendController {
     @PostMapping
     ResponseEntity<SalinityTrendResource> compute(
             @Valid @RequestBody ComputeSalinityTrendResource request, @CurrentUserId Long userId) {
-        plotAccessPolicy.checkPlotRead(userId, request.plotId());
+        plotAccessPolicy.checkPlotOperation(userId, request.plotId());
         SalinityTrend trend = computeSalinityTrendCommandService.handle(
                 new ComputeSalinityTrendCommand(request.plotId(), request.periodStart(), request.periodEnd()));
         return ResponseEntity.status(HttpStatus.CREATED).body(salinityTrendResourceAssembler.toResource(trend));

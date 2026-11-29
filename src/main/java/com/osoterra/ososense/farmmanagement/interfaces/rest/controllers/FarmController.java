@@ -1,6 +1,7 @@
 package com.osoterra.ososense.farmmanagement.interfaces.rest.controllers;
 
 import com.osoterra.ososense.farmmanagement.domain.gateways.AdvisoryAccessLookup;
+import com.osoterra.ososense.farmmanagement.domain.gateways.FamilyAccessLookup;
 import com.osoterra.ososense.farmmanagement.domain.model.Farm;
 import com.osoterra.ososense.farmmanagement.domain.model.FarmId;
 import com.osoterra.ososense.farmmanagement.domain.services.FarmManagementQueryService;
@@ -37,6 +38,7 @@ class FarmController {
     private final FarmManagementQueryService farmManagementQueryService;
     private final FarmResourceAssembler farmResourceAssembler;
     private final AdvisoryAccessLookup advisoryAccessLookup;
+    private final FamilyAccessLookup familyAccessLookup;
     private final UpdateFarmCommandService updateFarmCommandService;
     private final PlotAccessPolicy plotAccessPolicy;
 
@@ -46,12 +48,14 @@ class FarmController {
             FarmManagementQueryService farmManagementQueryService,
             FarmResourceAssembler farmResourceAssembler,
             AdvisoryAccessLookup advisoryAccessLookup,
+            FamilyAccessLookup familyAccessLookup,
             PlotAccessPolicy plotAccessPolicy) {
         this.registerFarmCommandService = registerFarmCommandService;
         this.updateFarmCommandService = updateFarmCommandService;
         this.farmManagementQueryService = farmManagementQueryService;
         this.farmResourceAssembler = farmResourceAssembler;
         this.advisoryAccessLookup = advisoryAccessLookup;
+        this.familyAccessLookup = familyAccessLookup;
         this.plotAccessPolicy = plotAccessPolicy;
     }
 
@@ -79,11 +83,15 @@ class FarmController {
     }
 
     /**
-     * Farms of a given farmer, readable by the farmer and by advisors linked to them.
+     * Farms of a given farmer, readable by the farmer, by advisors linked to them and by the
+     * family members they invited.
      */
     @GetMapping
     List<FarmResource> byOwner(@RequestParam Long ownerId, @CurrentUserId Long userId) {
-        if (!ownerId.equals(userId) && !advisoryAccessLookup.isLinked(userId, ownerId)) {
+        boolean canRead = ownerId.equals(userId)
+                || advisoryAccessLookup.isLinked(userId, ownerId)
+                || familyAccessLookup.isFamilyMember(userId, ownerId);
+        if (!canRead) {
             throw new ForbiddenOperationException("error.farm.owner-no-access", ownerId);
         }
         return farmManagementQueryService.findFarmsByOwnerId(ownerId).stream()

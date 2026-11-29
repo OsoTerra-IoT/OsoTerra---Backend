@@ -48,7 +48,7 @@ class CalibrationController {
     @PostMapping
     ResponseEntity<CalibrationRecordResource> register(
             @Valid @RequestBody RegisterCalibrationRecordResource request, @CurrentUserId Long userId) {
-        plotAccessPolicy.checkDeviceRead(userId, request.deviceId());
+        plotAccessPolicy.checkDeviceOperation(userId, request.deviceId());
         CalibrationRecord record = registerCalibrationRecordCommandService.handle(new RegisterCalibrationRecordCommand(
                 request.deviceId(), request.labConductivityDsM(), request.samplingDate(), request.laboratoryName(),
                 request.deviceReadingAtSampling()));
