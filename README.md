@@ -66,6 +66,33 @@ Todas tienen un valor por defecto para desarrollo local, salvo las de servicios 
 | `GOOGLE_CLIENT_ID` | Inicio de sesión con Google | vacío |
 | `STRIPE_WEBHOOK_SECRET` | Firma de los webhooks de Stripe | vacío |
 
+## Idioma de los mensajes (TS05)
+
+Los mensajes de error que devuelve el API (`{"message": ..., "fieldErrors": {...}}`) salen en el idioma de la cabecera `Accept-Language`:
+
+| `Accept-Language` | Idioma de la respuesta |
+|---|---|
+| `es`, `es-419`, `es-PE` o cualquier variante de `es` | Español |
+| `en`, otro idioma (`fr`, `de`…) o sin cabecera | Inglés (por defecto) |
+
+Los textos están en `src/main/resources/messages.properties` (inglés) y `messages_es.properties` (español), con claves legibles como `error.plot.not-found`. Las excepciones del dominio llevan la clave y sus valores, y `GlobalExceptionHandler` la traduce. Al agregar un mensaje nuevo hay que poner la clave en los dos archivos.
+
+## Invitaciones familiares (US14)
+
+Un agricultor invita por correo a un familiar para que vea sus parcelas. Cuando el familiar acepta con la cuenta registrada con ese correo, obtiene **acceso de solo lectura** a todas las parcelas del agricultor (detalle, lecturas, alertas, dashboard), pero no puede registrar acciones, confirmar alertas, calibrar, generar reportes ni editar nada. La invitación vence a los **7 días** de enviada; después el agricultor debe enviar una nueva.
+
+| Método y ruta | Quién | Cuerpo | Respuesta |
+|---|---|---|---|
+| `POST /api/v1/family-invitations` | Agricultor | `{"inviteeEmail": "x@y.com"}` | `201` con la invitación. `403` si quien llama es asesor; `409` si es su propio correo o ya hay una invitación pendiente o aceptada para ese correo; `400` si el correo no es válido |
+| `GET /api/v1/family-invitations` | Cualquiera | — | `200` con las invitaciones que envió como agricultor y las que recibió en su correo, de la más reciente a la más antigua |
+| `POST /api/v1/family-invitations/{id}/acceptance` | Familiar invitado | — | `200` con la invitación en `ACCEPTED`. `403` si el correo de quien llama no es el invitado; `409` si no está `PENDING`; `410` si pasaron más de 7 días; `404` si no existe |
+| `DELETE /api/v1/family-invitations/{id}` | Agricultor que la envió | — | `204`; la invitación queda `REVOKED` y, si estaba aceptada, el familiar pierde el acceso. `403` si no es quien la envió; `409` si ya estaba revocada |
+| `GET /api/v1/shared-plots` | Familiar | — | `200` con las parcelas que le comparten, con la misma forma que `GET /api/v1/plots/{id}` |
+
+La invitación (`FamilyInvitationResource`) tiene `id`, `farmerId`, `farmerName`, `inviteeEmail`, `status` (`PENDING`, `ACCEPTED`, `REVOKED` o `EXPIRED`), `createdAt` y `expiresAt`.
+
+El acceso se resuelve en `PlotAccessPolicy`, con tres niveles: **lectura** (agricultor, asesor vinculado y familiar), **operación** sobre los datos (agricultor y asesor vinculado) y **escritura** de la estructura de la finca (solo el agricultor). Un familiar que intenta operar recibe `403` con el mensaje de acceso de solo lectura.
+
 ## Pruebas
 
 ```bash
@@ -75,7 +102,7 @@ Todas tienen un valor por defecto para desarrollo local, salvo las de servicios 
 La suite incluye:
 
 - **Pruebas unitarias del dominio**, por bounded context, en `src/test/java/.../<contexto>/domain`.
-- **Pruebas de integración** del flujo principal y del flujo del asesor, que levantan una base PostgreSQL embebida (embedded-postgres).
+- **Pruebas de integración** del flujo principal, del flujo del asesor, del acceso familiar y de los mensajes en español e inglés, que levantan una base PostgreSQL embebida (embedded-postgres).
 - **Pruebas de aceptación con Cucumber**: los escenarios en Gherkin están en `src/test/resources/features` y los pasos en el paquete `acceptance`.
 
 ## Despliegue
