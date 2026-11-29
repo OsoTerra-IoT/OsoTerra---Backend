@@ -8,4 +8,9 @@ public class EntityNotFoundException extends DomainException {
     public EntityNotFoundException(String message) {
         super(message);
     }
+
+    /** Builds the exception from a message key and the values of its placeholders. */
+    public EntityNotFoundException(String messageKey, Object... messageArguments) {
+        super(messageKey, messageArguments);
+    }
 }

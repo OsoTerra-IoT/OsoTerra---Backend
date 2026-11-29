@@ -18,6 +18,12 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
     baseline-version: 19
+  messages:
+    # User-facing API messages: messages.properties (English, default) and messages_es.properties.
+    basename: messages
+    encoding: UTF-8
+    # Never answer in the server's own language: an unsupported Accept-Language gets English.
+    fallback-to-system-locale: false
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}

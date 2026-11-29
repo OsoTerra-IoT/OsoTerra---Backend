@@ -2,6 +2,7 @@ package com.osoterra.ososense.iam.interfaces.rest.controllers;
 
 import com.osoterra.ososense.iam.domain.exceptions.InvalidCredentialsException;
 import com.osoterra.ososense.shared.interfaces.rest.ApiErrorResource;
+import com.osoterra.ososense.shared.interfaces.rest.ApiMessages;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -17,8 +18,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class DomainExceptionHandler {
 
+    private final ApiMessages messages;
+
+    DomainExceptionHandler(ApiMessages messages) {
+        this.messages = messages;
+    }
+
     @ExceptionHandler(InvalidCredentialsException.class)
     ResponseEntity<ApiErrorResource> handleInvalidCredentials(InvalidCredentialsException ex) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiErrorResource.of(ex.getMessage()));
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiErrorResource.of(messages.get(ex.getMessage(), ex.getMessageArguments())));
     }
 }

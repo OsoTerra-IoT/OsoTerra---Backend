@@ -9,4 +9,9 @@ public class ForbiddenOperationException extends DomainException {
     public ForbiddenOperationException(String message) {
         super(message);
     }
+
+    /** Builds the exception from a message key and the values of its placeholders. */
+    public ForbiddenOperationException(String messageKey, Object... messageArguments) {
+        super(messageKey, messageArguments);
+    }
 }
